@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>For Rija</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0a0912;
+    --night-2:#120e1d;
+    --plum:#241531;
+    --rose:#e8a3ac;
+    --rose-deep:#d68792;
+    --blush:#f7d2d6;
+    --gold:#f4cf97;
+    --gold-soft:#f6dcae;
+    --cream:#f8f0e7;
+    --muted:#c4b5cf;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--night);
+    color:var(--cream);
+    font-family:'EB Garamond', serif;
+    overflow-x:hidden;
+    position:relative;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Starfield + glow background ---------- */
+  #stars{
+    position:fixed; inset:0;
+    z-index:0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(244,207,151,0.10), transparent 60%),
+      radial-gradient(ellipse 90% 70% at 50% 100%, rgba(214,135,146,0.14), transparent 60%),
+      linear-gradient(180deg, #0a0912 0%, #120e1d 45%, #1a1226 100%);
+  }
+  #starCanvas{ position:fixed; inset:0; z-index:1; pointer-events:none; }
+
+  /* grain overlay */
+  body::after{
+    content:""; position:fixed; inset:0; z-index:2; pointer-events:none;
+    opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .content{ position:relative; z-index:3; }
+
+  /* ---------- Intro / gate ---------- */
+  #gate{
+    position:fixed; inset:0; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:2rem;
+    background:radial-gradient(ellipse at center, #160f22 0%, #0a0912 75%);
+    transition:opacity 1.4s ease, visibility 1.4s ease;
+  }
+  #gate.gone{ opacity:0; visibility:hidden; }
+  #gate .pre{
+    font-style:italic; letter-spacing:.35em; text-transform:uppercase;
+    font-size:.72rem; color:var(--rose); opacity:0; animation:fadeUp 1.6s ease .3s forwards;
+  }
+  #gate .name{
+    font-family:'Pinyon Script', cursive;
+    font-size:clamp(4.5rem, 18vw, 11rem);
+    color:var(--gold-soft);
+    line-height:1; margin:.6rem 0 1.6rem;
+    text-shadow:0 0 40px rgba(244,207,151,0.45), 0 0 90px rgba(214,135,146,0.3);
+    opacity:0; animation:fadeUp 2s ease .6s forwards;
+  }
+  .begin-btn{
+    cursor:pointer; border:1px solid rgba(244,207,151,0.5);
+    background:transparent; color:var(--cream);
+    font-family:'Fraunces', serif; font-weight:300;
+    font-size:1rem; letter-spacing:.18em; text-transform:uppercase;
+    padding:1rem 2.4rem; border-radius:40px;
+    transition:all .5s ease; opacity:0; animation:fadeUp 2s ease 1.1s forwards;
+    backdrop-filter:blur(2px);
+  }
+  .begin-btn:hover{
+    background:rgba(244,207,151,0.12);
+    border-color:var(--gold);
+    box-shadow:0 0 30px rgba(244,207,151,0.35);
+    transform:translateY(-2px);
+  }
+  .begin-hint{
+    margin-top:1.3rem; font-size:.78rem; font-style:italic; color:var(--muted);
+    opacity:0; animation:fadeUp 2s ease 1.5s forwards;
+  }
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(22px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- Sections ---------- */
+  section{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:7rem 1.6rem; text-align:center; position:relative;
+  }
+
+  .reveal{ opacity:0; transform:translateY(40px); transition:opacity 1.4s ease, transform 1.4s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  .d1{ transition-delay:.15s; } .d2{ transition-delay:.35s; } .d3{ transition-delay:.55s; } .d4{ transition-delay:.75s; }
+
+  .eyebrow{
+    font-style:italic; letter-spacing:.3em; text-transform:uppercase;
+    font-size:.7rem; color:var(--rose); margin-bottom:1.6rem;
+  }
+
+  h1,h2{
+    font-family:'Fraunces', serif; font-weight:300;
+    line-height:1.15; letter-spacing:-.01em;
+  }
+  .hero h2{
+    font-size:clamp(2.4rem, 7vw, 5rem);
+    max-width:14ch;
+  }
+  .hero .accent{ font-family:'Pinyon Script', cursive; color:var(--gold-soft); font-weight:400; }
+
+  .lede{
+    font-size:clamp(1.15rem, 2.4vw, 1.5rem);
+    max-width:32ch; margin:1.8rem auto 0; color:var(--blush); font-style:italic;
+  }
+
+  .prose{
+    font-size:clamp(1.15rem, 2.3vw, 1.45rem);
+    max-width:34ch; margin:0 auto; color:var(--cream);
+  }
+  .prose + .prose{ margin-top:1.6rem; }
+  .prose .em{ color:var(--gold-soft); font-style:italic; }
+  .prose .rose{ color:var(--rose); }
+
+  .big-line{
+    font-family:'Fraunces', serif; font-weight:300; font-style:italic;
+    font-size:clamp(2rem, 6vw, 4rem); line-height:1.2;
+    max-width:18ch; color:var(--cream);
+  }
+  .big-line .glow{ color:var(--gold-soft); text-shadow:0 0 30px rgba(244,207,151,0.4); }
+
+  .scroll-cue{
+    position:absolute; bottom:2.4rem; left:50%; transform:translateX(-50%);
+    font-size:.7rem; letter-spacing:.25em; text-transform:uppercase; color:var(--muted);
+    display:flex; flex-direction:column; align-items:center; gap:.6rem;
+  }
+  .scroll-cue .dot{ width:1px; height:34px; background:linear-gradient(var(--rose), transparent); animation:cue 2s ease-in-out infinite; }
+  @keyframes cue{ 0%,100%{opacity:.3; transform:scaleY(.6);} 50%{opacity:1; transform:scaleY(1);} }
+
+  /* divider ornament */
+  .ornament{ display:flex; align-items:center; gap:1rem; justify-content:center; margin:2.4rem 0; color:var(--rose); }
+  .ornament span{ height:1px; width:60px; background:linear-gradient(90deg, transparent, var(--rose-deep)); }
+  .ornament span:last-child{ background:linear-gradient(90deg, var(--rose-deep), transparent); }
+  .ornament .heart{ font-size:1rem; }
+
+  /* ---------- Reasons cards ---------- */
+  .cards{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:1.2rem; max-width:880px; width:100%; margin-top:1rem;
+  }
+  .card{
+    background:linear-gradient(160deg, rgba(36,21,49,0.7), rgba(18,14,29,0.55));
+    border:1px solid rgba(244,207,151,0.18);
+    border-radius:18px; padding:2rem 1.6rem; text-align:left;
+    backdrop-filter:blur(6px);
+    transition:transform .5s ease, box-shadow .5s ease, border-color .5s ease;
+  }
+  .card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(244,207,151,0.45);
+    box-shadow:0 18px 50px rgba(0,0,0,0.45), 0 0 30px rgba(214,135,146,0.18);
+  }
+  .card .num{ font-family:'Pinyon Script', cursive; font-size:2.4rem; color:var(--gold-soft); line-height:1; }
+  .card h3{ font-family:'Fraunces', serif; font-weight:400; font-size:1.3rem; margin:.4rem 0 .6rem; color:var(--blush); }
+  .card p{ font-size:1.02rem; color:var(--muted); }
+
+  /* ---------- Interactive sky ---------- */
+  .sky-wrap{ position:relative; width:100%; max-width:760px; height:340px; margin:1.4rem auto 0; }
+  .wish{
+    position:absolute; width:34px; height:34px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transform:translate(-50%,-50%);
+  }
+  .wish .star{
+    font-size:1.5rem; color:var(--gold-soft);
+    text-shadow:0 0 14px rgba(244,207,151,0.7);
+    animation:twinkle 3s ease-in-out infinite; transition:transform .3s ease;
+  }
+  .wish:hover .star{ transform:scale(1.4); }
+  .wish .note{
+    position:absolute; bottom:130%; left:50%; transform:translateX(-50%) translateY(8px);
+    background:linear-gradient(160deg, rgba(36,21,49,0.95), rgba(18,14,29,0.92));
+    border:1px solid rgba(244,207,151,0.35);
+    border-radius:14px; padding:.8rem 1.1rem; width:max-content; max-width:230px;
+    font-style:italic; font-size:1rem; color:var(--blush);
+    opacity:0; pointer-events:none; transition:all .4s ease; box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  }
+  .wish.open .note{ opacity:1; transform:translateX(-50%) translateY(0); }
+  @keyframes twinkle{ 0%,100%{opacity:.55;} 50%{opacity:1;} }
+  .sky-hint{ font-size:.8rem; font-style:italic; color:var(--muted); margin-top:.8rem; }
+
+  /* ---------- Closing ---------- */
+  .signoff{ font-family:'Pinyon Script', cursive; font-size:clamp(2.6rem,9vw,5rem); color:var(--gold-soft); text-shadow:0 0 40px rgba(244,207,151,0.4); line-height:1; }
+  .from{ font-style:italic; color:var(--muted); margin-top:1rem; font-size:1.05rem; }
+
+  /* ---------- Music control ---------- */
+  #music{
+    position:fixed; right:1.1rem; bottom:1.1rem; z-index:60;
+    width:48px; height:48px; border-radius:50%;
+    border:1px solid rgba(244,207,151,0.4); background:rgba(18,14,29,0.7);
+    color:var(--gold-soft); cursor:pointer; backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center;
+    transition:all .4s ease; box-shadow:0 6px 20px rgba(0,0,0,0.4);
+  }
+  #music:hover{ border-color:var(--gold); box-shadow:0 0 22px rgba(244,207,151,0.4); }
+  #music svg{ width:20px; height:20px; }
+  #music .bars{ display:flex; gap:2px; align-items:flex-end; height:18px; }
+  #music .bars i{ width:3px; background:var(--gold-soft); border-radius:2px; animation:eq 1s ease-in-out infinite; }
+  #music .bars i:nth-child(1){ height:60%; animation-delay:0s; }
+  #music .bars i:nth-child(2){ height:100%; animation-delay:.2s; }
+  #music .bars i:nth-child(3){ height:45%; animation-delay:.4s; }
+  #music .bars i:nth-child(4){ height:80%; animation-delay:.1s; }
+  #music.paused .bars i{ animation-play-state:paused; }
+  @keyframes eq{ 0%,100%{transform:scaleY(.4);} 50%{transform:scaleY(1);} }
+
+  /* floating hearts spawned on tap */
+  .fheart{ position:fixed; z-index:40; pointer-events:none; font-size:1.4rem; color:var(--rose); animation:floatUp 3.4s ease-out forwards; }
+  @keyframes floatUp{ 0%{opacity:1; transform:translateY(0) scale(.6) rotate(0);} 100%{opacity:0; transform:translateY(-220px) scale(1.2) rotate(25deg);} }
+
+  @media (max-width:600px){
+    section{ padding:5.5rem 1.4rem; }
+    .sky-wrap{ height:380px; }
+  }
+</style>
+</head>
+<body>
+  <div id="stars"></div>
+  <canvas id="starCanvas"></canvas>
+
+  <!-- Intro gate -->
+  <div id="gate">
+    <div class="pre">a little something, just for you</div>
+    <div class="name">Rija</div>
+    <button class="begin-btn" id="beginBtn">Open your heart</button>
+    <div class="begin-hint">turn your sound on &nbsp;♪</div>
+  </div>
+
+  <audio id="audio" src="lovesong.mp3" loop preload="auto"></audio>
+
+  <!-- Music control -->
+  <button id="music" class="paused" aria-label="Toggle music">
+    <span class="bars"><i></i><i></i><i></i><i></i></span>
+  </button>
+
+  <div class="content">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="eyebrow reveal">for the most perfect woman i know</div>
+      <h2 class="reveal d1">To my <span class="accent">Rija</span>,<br>my favorite thought.</h2>
+      <p class="lede reveal d2">There are a hundred things I want to say to you, so I built somewhere quiet to say them.</p>
+      <div class="scroll-cue reveal d3"><span>scroll</span><span class="dot"></span></div>
+    </section>
+
+    <!-- Opening letter -->
+    <section>
+      <div class="eyebrow reveal">before anything else</div>
+      <p class="prose reveal d1">Rija, before you read another word, I need you to know one thing for certain:</p>
+      <p class="prose reveal d2">out of everyone in this entire world, in every version of every day, <span class="em">it has always been you.</span></p>
+      <div class="ornament reveal d3"><span></span><span class="heart">♥</span><span></span></div>
+    </section>
+
+    <!-- Honesty -->
+    <section>
+      <div class="eyebrow reveal">the honest part</div>
+      <p class="prose reveal d1">I know we've felt a little distant lately. I know I haven't always gotten things right.</p>
+      <p class="prose reveal d2">I'm not a perfect man. I've made mistakes, and the ones that hurt you are the ones I carry the heaviest.</p>
+      <p class="prose reveal d3">But please never mistake my imperfection for anything less than love. <span class="rose">You have always had all of mine.</span></p>
+    </section>
+
+    <!-- The turn -->
+    <section>
+      <div class="eyebrow reveal">and still</div>
+      <p class="big-line reveal d1">Through every flaw of mine, you remain the <span class="glow">most perfect woman</span> I have ever seen.</p>
+    </section>
+
+    <!-- Reasons -->
+    <section>
+      <div class="eyebrow reveal">a few of the countless reasons</div>
+      <h2 class="reveal d1" style="font-size:clamp(1.8rem,5vw,3rem); margin-bottom:.4rem;">Why it's you, always</h2>
+      <div class="cards">
+        <div class="card reveal d1"><div class="num">i.</div><h3>Your smile</h3><p>It can undo a bad day in a single second. I'd cross any distance just to be the reason for it.</p></div>
+        <div class="card reveal d2"><div class="num">ii.</div><h3>Your heart</h3><p>Gentle, patient, forgiving, even with someone as imperfect as me. You love in a way that makes me want to be better.</p></div>
+        <div class="card reveal d3"><div class="num">iii.</div><h3>Your strength</h3><p>The quiet way you carry the world and still make room for me. You are softer and stronger than anyone I know.</p></div>
+        <div class="card reveal d1"><div class="num">iv.</div><h3>Just… you</h3><p>The little things. Your voice, your laugh, the way you exist. I notice every one of them. I always have.</p></div>
+      </div>
+    </section>
+
+    <!-- Interactive wishes -->
+    <section>
+      <div class="eyebrow reveal">touch the sky</div>
+      <h2 class="reveal d1" style="font-size:clamp(1.8rem,5vw,3rem);">Every star is a thought of you</h2>
+      <div class="sky-wrap reveal d2" id="skyWrap"></div>
+      <p class="sky-hint reveal d3">tap each star, my love</p>
+    </section>
+
+    <!-- Promise -->
+    <section>
+      <div class="eyebrow reveal">my promise</div>
+      <p class="prose reveal d1">I won't promise to be perfect, because that would be a lie, and you deserve only the truth from me.</p>
+      <p class="prose reveal d2">But I promise to learn from every mistake I've made, and to never repeat the ones that hurt you. To keep choosing you, to listen better, to hold you closer. <span class="em">To close every inch of distance between us.</span></p>
+      <p class="prose reveal d3">You're stuck with a man who is absolutely, hopelessly in love with you.</p>
+    </section>
+
+    <!-- Closing -->
+    <section>
+      <div class="eyebrow reveal">so here's the truth</div>
+      <p class="big-line reveal d1">You once said you were lucky.<br>But <span class="glow">I'm the lucky one</span>. Every single day I get to call you mine.</p>
+      <div class="ornament reveal d2"><span></span><span class="heart">♥</span><span></span></div>
+      <div class="signoff reveal d3">I love you, Rija</div>
+      <div class="from reveal d4">always & all ways, yours.</div>
+    </section>
+
+  </div>
+
+<script>
+/* ---------- Starfield ---------- */
+const c = document.getElementById('starCanvas');
+const ctx = c.getContext('2d');
+let stars=[], shooters=[], W, H;
+function size(){ W=c.width=innerWidth; H=c.height=innerHeight;
+  stars=[]; const n=Math.floor((W*H)/6500);
+  for(let i=0;i<n;i++){ stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.4+0.2, a:Math.random(), s:Math.random()*0.02+0.004, hue:Math.random()<0.3?'g':'w'}); }
+}
+size(); addEventListener('resize', size);
+function spawnShooter(){ if(Math.random()<0.4){ shooters.push({x:Math.random()*W, y:Math.random()*H*0.4, len:Math.random()*120+80, sp:Math.random()*6+5, a:1}); } setTimeout(spawnShooter, 2600+Math.random()*4000); }
+spawnShooter();
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  for(const st of stars){
+    st.a += st.s; if(st.a>1||st.a<0) st.s*=-1;
+    ctx.beginPath(); ctx.arc(st.x,st.y,st.r,0,7);
+    ctx.fillStyle = st.hue==='g' ? 'rgba(244,207,151,'+Math.max(0,st.a)+')' : 'rgba(255,250,245,'+Math.max(0,st.a*0.9)+')';
+    ctx.fill();
+  }
+  for(let i=shooters.length-1;i>=0;i--){ const s=shooters[i];
+    ctx.beginPath(); const grad=ctx.createLinearGradient(s.x,s.y,s.x-s.len,s.y+s.len*0.5);
+    grad.addColorStop(0,'rgba(255,245,230,'+s.a+')'); grad.addColorStop(1,'rgba(255,245,230,0)');
+    ctx.strokeStyle=grad; ctx.lineWidth=1.6; ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-s.len,s.y+s.len*0.5); ctx.stroke();
+    s.x+=s.sp; s.y+=s.sp*0.5; s.a-=0.012; if(s.a<=0) shooters.splice(i,1);
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ---------- Reveal on scroll ---------- */
+const io=new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }); },{threshold:0.18});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- Interactive wishes ---------- */
+const wishes=[
+  "I think about you more than I'll ever admit.",
+  "Your name still makes my heart skip.",
+  "Distance or not, you are home to me.",
+  "I'd choose you in a thousand lifetimes.",
+  "You make ordinary days feel rare.",
+  "Forgive me, and let me love you better."
+];
+const sky=document.getElementById('skyWrap');
+const pos=[[15,30],[40,18],[68,34],[28,68],[55,75],[82,62]];
+wishes.forEach((w,i)=>{
+  const el=document.createElement('div'); el.className='wish';
+  el.style.left=pos[i][0]+'%'; el.style.top=pos[i][1]+'%';
+  el.innerHTML='<span class="star">✦</span><span class="note">'+w+'</span>';
+  el.addEventListener('click',()=>{ el.classList.toggle('open'); spawnHeart(el.getBoundingClientRect()); });
+  sky.appendChild(el);
+});
+
+/* ---------- Floating hearts ---------- */
+function spawnHeart(rect){
+  const h=document.createElement('div'); h.className='fheart'; h.textContent='♥';
+  const x = rect? rect.left+rect.width/2 : Math.random()*innerWidth;
+  const y = rect? rect.top : innerHeight*0.7;
+  h.style.left=x+'px'; h.style.top=y+'px';
+  h.style.fontSize=(Math.random()*1.2+1)+'rem';
+  document.body.appendChild(h); setTimeout(()=>h.remove(),3400);
+}
+document.addEventListener('click',(e)=>{ if(e.target.closest('#music')||e.target.closest('.wish')) return; for(let i=0;i<3;i++){ setTimeout(()=>spawnHeart({left:e.clientX+(Math.random()*40-20), top:e.clientY, width:0}),i*120); } });
+
+/* ---------- Music + gate ---------- */
+const audio=document.getElementById('audio');
+const gate=document.getElementById('gate');
+const beginBtn=document.getElementById('beginBtn');
+const musicBtn=document.getElementById('music');
+
+function openExperience(){
+  gate.classList.add('gone');
+  musicBtn.style.display='flex';
+  audio.volume=0;
+  audio.play().then(()=>{
+    musicBtn.classList.remove('paused');
+    let v=0; const fade=setInterval(()=>{ v=Math.min(0.7,v+0.04); audio.volume=v; if(v>=0.7) clearInterval(fade); },120);
+  }).catch(()=>{ musicBtn.classList.add('paused'); });
+  document.querySelectorAll('.hero .reveal').forEach(el=>el.classList.add('in'));
+}
+beginBtn.addEventListener('click', openExperience);
+
+musicBtn.addEventListener('click',()=>{
+  if(audio.paused){ audio.play(); musicBtn.classList.remove('paused'); }
+  else { audio.pause(); musicBtn.classList.add('paused'); }
+});
+</script>
+</body>
+</html>
